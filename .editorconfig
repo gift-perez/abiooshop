@@ -18,5 +18,3 @@ indent_size = 2
 indent_size = 4
 
 
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=useruser
