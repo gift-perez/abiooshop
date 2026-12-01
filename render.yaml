@@ -43,3 +43,5 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+      - key: CLOUDINARY_URL
+        sync: false          # keeps admin-uploaded photos; the free disk is wiped on restart

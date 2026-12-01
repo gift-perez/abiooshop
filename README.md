@@ -72,6 +72,8 @@ composer run dev                      # http://localhost:8000
 
 The production setup is free: a Render web service built from the [`Dockerfile`](Dockerfile), plus a Neon Postgres database. On startup the container caches config, runs migrations and seeds the admin account and the demo catalogue. Seeding is safe to repeat. See **[DEPLOY.md](DEPLOY.md)** for the step-by-step guide and the security checklist.
 
+It can also run on **Vercel**, which wakes in a second or two instead of sleeping like Render's free plan. Admin-uploaded product photos are then stored on Cloudinary. See **[DEPLOY-VERCEL.md](DEPLOY-VERCEL.md)**.
+
 ## Product photos
 
 Photos live in `public/images/products/{band}/{band}_{category}.jpg`. The seeder attaches them automatically, and the white-background script keeps the originals outside the public folder. See [`public/images/products/README.md`](public/images/products/README.md).
