@@ -48,15 +48,11 @@ jobs:
       - name: Run database migrations
         run: php artisan migrate --force
 
-      - name: Run Pest tests
-        run: |
-          set -o pipefail
-          php artisan test --no-coverage 2>&1 | tee /tmp/pest.log
+      - name: Run ShopFlowTest
+        run: php artisan test tests/Feature/ShopFlowTest.php --no-coverage
 
-      - name: Upload test log on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pest-output
-          path: /tmp/pest.log
-          retention-days: 1
+      - name: Run ProductImagesTest
+        run: php artisan test tests/Feature/ProductImagesTest.php --no-coverage
+
+      - name: Run remaining tests
+        run: php artisan test tests/Feature/Auth tests/Feature/Settings tests/Feature/DashboardTest.php tests/Feature/ExampleTest.php tests/Unit --no-coverage
