@@ -39,5 +39,24 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      - name: Verify PHP environment
+        run: |
+          php -r "echo PHP_VERSION . PHP_EOL;"
+          php -r "echo extension_loaded('gd') ? 'GD: OK' : 'GD: MISSING'; echo PHP_EOL;"
+          php -r "echo extension_loaded('pdo_sqlite') ? 'PDO_SQLite: OK' : 'PDO_SQLite: MISSING'; echo PHP_EOL;"
+
+      - name: Run database migrations
+        run: php artisan migrate --force
+
       - name: Run Pest tests
-        run: php artisan test --no-coverage
+        run: |
+          set -o pipefail
+          php artisan test --no-coverage 2>&1 | tee /tmp/pest.log
+
+      - name: Upload test log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pest-output
+          path: /tmp/pest.log
+          retention-days: 1
