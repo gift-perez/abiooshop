@@ -51,27 +51,11 @@ jobs:
       - name: Run database migrations
         run: php artisan migrate --force
 
-      - name: Run ShopFlowTest
-        id: shopflow
-        run: php artisan test tests/Feature/ShopFlowTest.php --no-coverage --stop-on-failure
-        continue-on-error: true
+      - name: Run ShopFlowTest (all except BUG-001)
+        run: php artisan test tests/Feature/ShopFlowTest.php --no-coverage --filter "^(?!.*BUG-001).*$"
 
-      - name: Post ShopFlowTest failure as commit comment
-        if: steps.shopflow.outcome == 'failure'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          OUTPUT=$(php artisan test tests/Feature/ShopFlowTest.php --no-coverage --stop-on-failure 2>&1 | tail -30 | cat)
-          BODY=$(printf '```\n%s\n```' "$OUTPUT")
-          curl -s -X POST \
-            -H "Authorization: token $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/commits/${{ github.sha }}/comments" \
-            -d "{\"body\": $(echo "$BODY" | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read()))')}"
-
-      - name: Fail if ShopFlowTest failed
-        if: steps.shopflow.outcome == 'failure'
-        run: exit 1
+      - name: Run ShopFlowTest BUG-001 only
+        run: php artisan test tests/Feature/ShopFlowTest.php --no-coverage --filter "BUG-001"
 
       - name: Run ProductImagesTest
         run: php artisan test tests/Feature/ProductImagesTest.php --no-coverage
