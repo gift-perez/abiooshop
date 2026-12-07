@@ -2,8 +2,8 @@
 
 **An unofficial band-merch store with The 1975 as the headline collection.** Customers browse, filter, add to cart, check out and pay with a simulated GCash flow, then track their orders. Admins manage products and fulfil orders.
 
-**Live demo:** https://abiooshop.onrender.com
-<sub>Hosted on a free tier, so the first load can take a few seconds. Payments are simulated; please don't enter real personal details.</sub>
+**Live demo:** https://abiior.vercel.app
+<sub>Payments are simulated; please don't enter real personal details.</sub>
 
 ![ABIIO SHOP home page](docs/screenshots/01-home.png)
 
@@ -38,7 +38,7 @@
 | Backend | Laravel 12 (PHP 8.4), Pest tests |
 | Frontend | Inertia.js v2, React 19, TypeScript, Tailwind CSS 4, shadcn/ui components |
 | Database | PostgreSQL on [Neon](https://neon.com) in production, SQLite locally |
-| Hosting | Docker image on [Render](https://render.com), configured with a [`render.yaml`](render.yaml) Blueprint |
+| Hosting | [Vercel](https://vercel.com) (serverless PHP), product uploads on [Cloudinary](https://cloudinary.com) |
 
 ## Engineering notes
 
@@ -70,9 +70,9 @@ composer run dev                      # http://localhost:8000
 
 ## Deploying
 
-The production setup is free: a Render web service built from the [`Dockerfile`](Dockerfile), plus a Neon Postgres database. On startup the container caches config, runs migrations and seeds the admin account and the demo catalogue. Seeding is safe to repeat. See **[DEPLOY.md](DEPLOY.md)** for the step-by-step guide and the security checklist.
+The production setup is free: Vercel (serverless PHP) for the app, Neon for Postgres, and Cloudinary for admin-uploaded product images. See **[DEPLOY-VERCEL.md](DEPLOY-VERCEL.md)** for the step-by-step guide.
 
-It can also run on **Vercel**, which wakes in a second or two instead of sleeping like Render's free plan. Admin-uploaded product photos are then stored on Cloudinary. See **[DEPLOY-VERCEL.md](DEPLOY-VERCEL.md)**.
+A Docker-based alternative (Render + Neon) is also documented in **[DEPLOY.md](DEPLOY.md)** for self-hosting on any container platform.
 
 ## Product photos
 
@@ -86,7 +86,8 @@ app/Http/Controllers/              shop, cart, orders, admin products
 database/seeders/                  admin account + demo catalogue
 resources/js/pages/                Inertia pages (storefront, account, admin)
 resources/js/layouts/              storefront and account layouts
-docker/, Dockerfile, render.yaml   production image and Render Blueprint
+docker/, Dockerfile                production image (Docker/Render alternative)
+vercel.json, api/index.php         Vercel serverless entry point
 tools/product-photos/whiten.py     background-removal script for product photos
 ```
 
@@ -100,6 +101,13 @@ The `/qa` folder holds the full QA portfolio produced for this project.
 | [qa/test-cases.csv](qa/test-cases.csv) | 58 test cases (AUTH, CART, CHK, ORD, ADM, SHOP, SEC) with preconditions, steps, expected results and status |
 | [qa/bug-reports/](qa/bug-reports/) | Individual bug reports with root cause, impact and fix reference |
 | [qa/test-summary-report.md](qa/test-summary-report.md) | Totals, bug counts, coverage summary and recommendations |
+
+### Bugs found and fixed
+
+| ID | Severity | Module | Summary |
+|---|---|---|---|
+| [BUG-001](qa/bug-reports/BUG-001.md) | Medium | Cart | `updateCart` bypassed the out-of-stock guard — a 0-stock item could be written to the cart via a direct `PUT /cart/update/{id}` request |
+| [BUG-002](qa/bug-reports/BUG-002.md) | High | Security | Admin credentials (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) accidentally committed to `.editorconfig` and pushed to the public repository |
 
 ### How to run the automated tests
 
