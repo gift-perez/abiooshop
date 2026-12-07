@@ -90,10 +90,9 @@ The following areas are covered by the Pest suite with real assertions:
 - Seeders: idempotent product and order seeders
 
 **Not covered by automated tests:**
-- Full E2E browser flows (Playwright planned)
 - Responsive layout (manual)
 - Accessibility / Lighthouse
-- Performance
+- Performance / load testing
 
 ---
 
@@ -101,16 +100,21 @@ The following areas are covered by the Pest suite with real assertions:
 
 18 tests in 5 spec files covering the critical user journeys. Run with `npm run e2e` after starting the dev server (`composer run dev`). The global setup resets the local SQLite database before each run.
 
-| File | Tests | Covers |
+| File | Tests | Result |
 |---|---|---|
-| `e2e/shop-browse.spec.ts` | 4 | Home, listing, product detail, 404 |
-| `e2e/cart-guest.spec.ts` | 3 | Guest add to cart, login replaces cart, merge on register |
-| `e2e/checkout.spec.ts` | 4 | Guest redirect, full checkout + demo payment, phone validation, empty cart |
-| `e2e/order-cancel.spec.ts` | 3 | View orders, cancel restores stock, IDOR check (404) |
-| `e2e/admin-access.spec.ts` | 4 | Admin panel, 403 for customers, login redirect |
-| **Total** | **18** | |
+| `e2e/shop-browse.spec.ts` | 4 | ✅ All pass |
+| `e2e/cart-guest.spec.ts` | 3 | ✅ All pass |
+| `e2e/checkout.spec.ts` | 4 | ✅ All pass |
+| `e2e/order-cancel.spec.ts` | 3 | ✅ All pass |
+| `e2e/admin-access.spec.ts` | 4 | ✅ All pass |
+| **Total** | **18** | ✅ |
 
-> Status: Written and committed. Run against live server to record pass/fail results.
+```
+Tests:    18 passed (0 failed)
+Duration: 4.6m
+Browser:  Chrome (system install, channel: 'chrome')
+Base URL: http://abiooshop.test
+```
 
 ---
 
@@ -130,14 +134,13 @@ The following areas are covered by the Pest suite with real assertions:
 - No staging environment. Production is Vercel Hobby (free) on `vercel-deploy` branch.
 - Phone validation accepts PH numbers only. This is intentional (the app is a Philippine-market demo) but is not documented for the customer.
 - Payment is demo only. Labelled clearly in the UI.
-- E2E tests not yet written. The `/e2e` folder and Playwright setup are the next phase.
+- No staging environment. Tests run against the local Herd instance (`http://abiooshop.test`).
 - SQLite (test database) differs from PostgreSQL (production). Postgres-specific behavior is not exercised by the test suite.
 
 ---
 
 ## Recommendations
 
-1. Add Playwright E2E tests for the 5 critical user journeys: browse → add to cart → checkout → pay (demo) → cancel.
-2. Add a GitHub Actions workflow running `php artisan test` on every pull request.
-3. Document the PH-only phone format requirement in the checkout form UI.
-4. Consider adding an E2E smoke test that runs against the live Vercel URL in CI (using a separate test user account).
+1. Document the PH-only phone format requirement in the checkout form UI (currently only surfaced as a validation error).
+2. Add an E2E smoke test that runs against the live Vercel URL in CI using `SKIP_GLOBAL_SETUP=1 E2E_URL=https://abiior.vercel.app npm run e2e`.
+3. Consider adding visual regression tests for the storefront's editorial layout.

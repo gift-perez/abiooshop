@@ -29,13 +29,12 @@ test('admin can view the product list', async ({ page }) => {
     await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
     await page.goto('/admin/products');
     await expect(page).toHaveURL(/\/admin\/products/);
-    // The page renders product rows
-    await expect(page.getByRole('heading', { name: /product/i }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create a Product' })).toBeVisible();
 });
 
 test('admin can view all orders', async ({ page }) => {
     await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
     await page.goto('/admin/orders');
     await expect(page).toHaveURL(/\/admin\/orders/);
-    await expect(page.getByRole('heading', { name: /order/i }).first()).toBeVisible();
+    await expect(page.getByText('All customer orders, newest first.')).toBeVisible();
 });

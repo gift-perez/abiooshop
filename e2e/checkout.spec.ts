@@ -17,19 +17,20 @@ test('logged-in user can place an order and simulate payment', async ({ page }) 
 
     // Add a product to cart
     await page.goto('/shop');
-    const firstCard = page.locator('a[href*="/shop/"]').first();
-    await firstCard.click();
+    await page.locator('a[href*="/shop/"]').first().click();
+    await page.waitForURL(/\/shop\/.+/);
     await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await expect(page.locator('a[aria-label="Cart"] span')).toBeVisible();
 
     // Go through checkout
     await placeOrder(page);
 
     // Now on GCash payment page — simulate payment
-    await expect(page.getByText('GCash')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'GCash' })).toBeVisible();
     await page.getByRole('button', { name: 'Pay Now' }).click();
 
     // Success: the page shows a confirmation
-    await expect(page.getByText(/Payment received|Payment successful/i)).toBeVisible();
+    await expect(page.getByText('Payment received. Love it if we made it.')).toBeVisible();
 });
 
 test('phone validation rejects a non-PH format', async ({ page }) => {
@@ -37,9 +38,10 @@ test('phone validation rejects a non-PH format', async ({ page }) => {
     await register(page, 'Phone Tester', email);
 
     await page.goto('/shop');
-    const firstCard = page.locator('a[href*="/shop/"]').first();
-    await firstCard.click();
+    await page.locator('a[href*="/shop/"]').first().click();
+    await page.waitForURL(/\/shop\/.+/);
     await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await expect(page.locator('a[aria-label="Cart"] span')).toBeVisible();
 
     await page.goto('/checkout');
     await page.getByLabel('Receiver Name').fill('Test Customer');

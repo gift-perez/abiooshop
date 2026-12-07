@@ -12,14 +12,16 @@ test('customer can view their orders on /my-orders', async ({ page }) => {
     // Place an order first
     await page.goto('/shop');
     await page.locator('a[href*="/shop/"]').first().click();
+    await page.waitForURL(/\/shop\/.+/);
     await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await expect(page.locator('a[aria-label="Cart"] span')).toBeVisible();
     await placeOrder(page);
 
-    // Navigate to my orders
-    await page.getByLabel('My orders').click();
+    // Navigate to my orders (GCash page has no navbar, so navigate directly)
+    await page.goto('/my-orders');
     await expect(page).toHaveURL(/my-orders/);
-    // At least one order visible
-    await expect(page.getByText(/pending/i).first()).toBeVisible();
+    // At least one order visible (pending status renders as "Awaiting payment")
+    await expect(page.getByText('Awaiting payment').first()).toBeVisible();
 });
 
 test('customer can cancel a pending order and stock is restored', async ({ page }) => {
@@ -33,6 +35,7 @@ test('customer can cancel a pending order and stock is restored', async ({ page 
     await page.waitForURL(/\/shop\/.+/);
 
     await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await expect(page.locator('a[aria-label="Cart"] span')).toBeVisible();
     await placeOrder(page);
 
     // Go to my orders and cancel
@@ -51,7 +54,9 @@ test('customer cannot view another user\'s order — gets 404', async ({ page })
 
     await page.goto('/shop');
     await page.locator('a[href*="/shop/"]').first().click();
+    await page.waitForURL(/\/shop\/.+/);
     await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await expect(page.locator('a[aria-label="Cart"] span')).toBeVisible();
     await placeOrder(page);
 
     // Grab User A's order URL

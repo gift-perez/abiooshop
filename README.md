@@ -111,8 +111,8 @@ php artisan test
 
 **End-to-end tests (Playwright):**
 ```bash
-# 1. Start the dev server in a separate terminal
-composer run dev
+# 1. Make sure your local site is running (Laravel Herd or composer run dev)
+#    Default base URL is http://abiooshop.test (Herd) — override with E2E_URL if needed.
 
 # 2. Run the E2E suite (resets the local DB automatically)
 npm run e2e

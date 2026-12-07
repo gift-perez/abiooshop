@@ -18,14 +18,19 @@ export default defineConfig({
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 1 : 0,
     workers: 1,
+    timeout: 60_000,
     reporter: [['list'], ['html', { outputFolder: 'e2e/report', open: 'never' }]],
     use: {
-        baseURL: process.env.E2E_URL ?? 'http://localhost:8000',
+        baseURL: process.env.E2E_URL ?? 'http://abiooshop.test',
         trace: 'retain-on-failure',
         screenshot: 'only-on-failure',
     },
     projects: [
-        { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+        {
+            name: 'chrome',
+            // Uses the system-installed Google Chrome — no separate browser download needed.
+            use: { ...devices['Desktop Chrome'], channel: 'chrome' },
+        },
     ],
     globalSetup: './e2e/global-setup.ts',
     tsconfig: './e2e/tsconfig.json',

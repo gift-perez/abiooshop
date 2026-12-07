@@ -22,8 +22,8 @@ export async function register(
     await page.goto('/register');
     await page.getByLabel('Name').fill(name);
     await page.getByLabel('Email address').fill(email);
-    await page.getByLabel('Password').fill(password);
-    await page.getByLabel('Confirm password').fill(password);
+    await page.getByLabel('Password', { exact: true }).fill(password);
+    await page.getByLabel('Confirm password', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Create account' }).click();
     await page.waitForURL((url) => !url.pathname.includes('/register'));
 }
