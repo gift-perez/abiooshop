@@ -103,18 +103,38 @@ The `/qa` folder holds the full QA portfolio produced for this project.
 
 ### How to run the automated tests
 
+**Backend / feature tests (Pest PHP):**
 ```bash
 php artisan test
 ```
+50 tests, 158 assertions — all pass against SQLite in-memory.
 
-50 Pest tests, 158 assertions — all pass against SQLite in-memory.
+**End-to-end tests (Playwright):**
+```bash
+# 1. Start the dev server in a separate terminal
+composer run dev
+
+# 2. Run the E2E suite (resets the local DB automatically)
+npm run e2e
+
+# Open the HTML report
+npm run e2e:report
+
+# Run with Playwright's interactive UI
+npm run e2e:ui
+```
+
+The E2E suite covers 5 areas: shop browsing, guest cart, full checkout + demo payment, order cancellation, and admin access control.
+
+> Point at the live Vercel instance instead:
+> `SKIP_GLOBAL_SETUP=1 E2E_URL=https://abiior.vercel.app npm run e2e`
 
 ### Test accounts (dummy)
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | Set via `ADMIN_EMAIL` env var | Set via `ADMIN_PASSWORD` env var |
-| Customer | Created by `UserSeeder` or `php artisan tinker` | `password` |
+| Admin | Set via `ADMIN_EMAIL` env var (default `admin@example.com`) | Set via `ADMIN_PASSWORD` env var (default `useruser` locally) |
+| Customer | Registered on the fly by E2E tests, or via `/register` | `password` |
 
 > Never use real credentials. These accounts hold no real personal data.
 
