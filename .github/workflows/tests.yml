@@ -31,6 +31,9 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
+      - name: Regenerate autoloader with current app code
+        run: composer dump-autoload --optimize
+
       - name: Create SQLite database file
         run: touch database/database.sqlite
 
@@ -49,9 +52,7 @@ jobs:
         run: php artisan migrate --force
 
       - name: Run ShopFlowTest
-        run: |
-          set -o pipefail
-          php artisan test tests/Feature/ShopFlowTest.php --no-coverage --verbose --stop-on-failure 2>&1 | tee "$GITHUB_STEP_SUMMARY"
+        run: php artisan test tests/Feature/ShopFlowTest.php --no-coverage --stop-on-failure
 
       - name: Run ProductImagesTest
         run: php artisan test tests/Feature/ProductImagesTest.php --no-coverage
