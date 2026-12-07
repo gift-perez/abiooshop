@@ -47,7 +47,7 @@
 - **One cart service.** [`CartService`](app/Services/CartService.php) handles guest carts (stored in the session) and account carts (stored in the database) through the same code. Logging in shows the account's own saved cart; registering keeps the guest's picks. Buy Now takes the purchased item out of the cart.
 - **Access control.** Admin is a role that can't be set through any form. Admin routes sit behind middleware, and customers can only see and act on their own orders. Guests and customers don't receive admin route names in the page either.
 - **Production hardening.** HTTPS only, with proxy trust, secure cookies and HSTS, plus security headers. Debug mode is off, all secrets come from environment variables, login is rate-limited, and `composer audit` and `npm audit` report no known vulnerabilities as of the last update.
-- **Tests.** 41 Pest tests cover the shop, cart, checkout, payment, cancellation, admin actions, authentication and the product seeder. The app was also verified against PostgreSQL in the production Docker image before deploying.
+- **Tests.** 50 Pest tests cover the shop, cart, checkout, payment, cancellation, admin actions, authentication and the product seeder. The app was also verified against PostgreSQL in the production Docker image before deploying.
 
 ## Run it locally
 
@@ -89,6 +89,34 @@ resources/js/layouts/              storefront and account layouts
 docker/, Dockerfile, render.yaml   production image and Render Blueprint
 tools/product-photos/whiten.py     background-removal script for product photos
 ```
+
+## Quality Assurance
+
+The `/qa` folder holds the full QA portfolio produced for this project.
+
+| Artifact | Description |
+|---|---|
+| [qa/test-plan.md](qa/test-plan.md) | Scope, risk areas, test types, tools and exit criteria |
+| [qa/test-cases.csv](qa/test-cases.csv) | 58 test cases (AUTH, CART, CHK, ORD, ADM, SHOP, SEC) with preconditions, steps, expected results and status |
+| [qa/bug-reports/](qa/bug-reports/) | Individual bug reports with root cause, impact and fix reference |
+| [qa/test-summary-report.md](qa/test-summary-report.md) | Totals, bug counts, coverage summary and recommendations |
+
+### How to run the automated tests
+
+```bash
+php artisan test
+```
+
+50 Pest tests, 158 assertions — all pass against SQLite in-memory.
+
+### Test accounts (dummy)
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | Set via `ADMIN_EMAIL` env var | Set via `ADMIN_PASSWORD` env var |
+| Customer | Created by `UserSeeder` or `php artisan tinker` | `password` |
+
+> Never use real credentials. These accounts hold no real personal data.
 
 ## Disclaimer & credits
 

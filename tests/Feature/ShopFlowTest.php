@@ -257,3 +257,14 @@ test('the store must give a reason to cancel, and the customer sees it', functio
     $this->actingAs($user)->get('/my-orders')->assertInertia(fn ($page) => $page
         ->where('orders.0.cancellation_reason_label', 'An item ran out of stock'));
 });
+
+test('updating cart quantity for a 0-stock product is rejected (BUG-001)', function () {
+    $product = makeProduct(['stock' => 0]);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->put("/cart/update/{$product->id}", ['quantity' => 1])
+        ->assertSessionHas('error');
+
+    expect($user->cartItems()->count())->toBe(0);
+});
