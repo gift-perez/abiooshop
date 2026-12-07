@@ -35,6 +35,12 @@ Tested the full application: shop browsing, cart (guest and authenticated), chec
 
 ---
 
+## CI
+
+GitHub Actions workflow at [`.github/workflows/tests.yml`](../.github/workflows/tests.yml) runs the full Pest suite on every push to `main`/`vercel-deploy` and on pull requests to `main`.
+
+---
+
 ## Automated Test Results
 
 **Framework:** Pest PHP 3
@@ -88,6 +94,23 @@ The following areas are covered by the Pest suite with real assertions:
 - Responsive layout (manual)
 - Accessibility / Lighthouse
 - Performance
+
+---
+
+## End-to-End Tests (Playwright)
+
+18 tests in 5 spec files covering the critical user journeys. Run with `npm run e2e` after starting the dev server (`composer run dev`). The global setup resets the local SQLite database before each run.
+
+| File | Tests | Covers |
+|---|---|---|
+| `e2e/shop-browse.spec.ts` | 4 | Home, listing, product detail, 404 |
+| `e2e/cart-guest.spec.ts` | 3 | Guest add to cart, login replaces cart, merge on register |
+| `e2e/checkout.spec.ts` | 4 | Guest redirect, full checkout + demo payment, phone validation, empty cart |
+| `e2e/order-cancel.spec.ts` | 3 | View orders, cancel restores stock, IDOR check (404) |
+| `e2e/admin-access.spec.ts` | 4 | Admin panel, 403 for customers, login redirect |
+| **Total** | **18** | |
+
+> Status: Written and committed. Run against live server to record pass/fail results.
 
 ---
 
