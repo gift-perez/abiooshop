@@ -24,14 +24,15 @@ Tested the full application: shop browsing, cart (guest and authenticated), chec
 
 | Status | Count |
 |---|---|
-| Pass (automated) | 29 |
-| Pass (manual) | 0 |
-| Not Run | 29 |
+| Pass (Pest PHP) | 25 |
+| Pass (Playwright E2E) | 7 |
+| Pass (Pest PHP + Playwright) | 11 |
+| Not Run | 19 |
 | Fail | 0 |
 | Blocked | 0 |
-| **Total written** | **58** |
+| **Total written** | **62** |
 
-> "Not Run" cases are manual UI / browser tests not yet executed (E2E with Playwright is planned). All automated feature tests pass.
+> "Not Run" cases cover scenarios not yet automated: AUTH edge cases (duplicate email, password mismatch), cart UI operations (remove, clear, update), CHK-02 (summary display), ORD-05 (failed payment), ORD-07/09 (cancel/complete guards), and security probes (XSS, SQL injection, CSRF, debug mode).
 
 ---
 
