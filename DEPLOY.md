@@ -14,6 +14,8 @@ Both are free with no credit card required and use HTTPS by default.
 | The Neon free compute sleeps after 5 min | Adds a short delay to the first query after a quiet period. |
 | No background workers | Not needed. Queues run inline and there is no websocket server. |
 
+> Want no sleep? See **[DEPLOY-VERCEL.md](DEPLOY-VERCEL.md)** to run the same app on Vercel instead.
+
 ## 1. Create the database (Neon)
 
 1. Sign up at neon.com and create a project in **AWS Asia Pacific (Singapore)**, the same region as the Render service (`region: singapore` in `render.yaml`).

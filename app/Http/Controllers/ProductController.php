@@ -3,9 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Services\ProductImageStore;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 /**
@@ -13,7 +12,7 @@ use Inertia\Inertia;
  */
 class ProductController extends Controller
 {
-    private const UPLOAD_DIR = 'uploads';
+    public function __construct(private ProductImageStore $images) {}
 
     public function index()
     {
@@ -31,7 +30,7 @@ class ProductController extends Controller
     {
         $data = $request->validate($this->rules(imageRequired: true));
 
-        $data['image'] = $this->storeImage($request->file('image'));
+        $data['image'] = $this->images->store($request->file('image'));
         Product::create($data);
 
         return redirect()->route('products.index')->with('success', 'Product created.');
@@ -50,7 +49,7 @@ class ProductController extends Controller
 
         if ($request->hasFile('image')) {
             $old = $product->image;
-            $data['image'] = $this->storeImage($request->file('image'));
+            $data['image'] = $this->images->store($request->file('image'));
             $this->deleteImageIfUnused($old, $product->id);
         } else {
             unset($data['image']);
@@ -85,34 +84,16 @@ class ProductController extends Controller
         ];
     }
 
-    private function storeImage(UploadedFile $file): string
-    {
-        $dir = public_path(self::UPLOAD_DIR);
-        if (! is_dir($dir)) {
-            mkdir($dir, 0755, true);
-        }
-
-        $name = Str::uuid().'.'.$file->extension();
-        $file->move($dir, $name);
-
-        return self::UPLOAD_DIR.'/'.$name;
-    }
-
     /**
      * Several products can share one image (e.g. seeded data), so only
      * delete the file when no other product still points at it.
      */
     private function deleteImageIfUnused(?string $path, string $exceptProductId): void
     {
-        if (! $path || ! str_starts_with($path, self::UPLOAD_DIR.'/')) {
+        if (! $path || Product::where('image', $path)->whereKeyNot($exceptProductId)->exists()) {
             return;
         }
 
-        $stillUsed = Product::where('image', $path)->whereKeyNot($exceptProductId)->exists();
-        $fullPath = public_path($path);
-
-        if (! $stillUsed && is_file($fullPath)) {
-            @unlink($fullPath);
-        }
+        $this->images->delete($path);
     }
 }

@@ -46,6 +46,11 @@ class CartDBController extends Controller
         ]);
 
         $product = Product::findOrFail($productId);
+
+        if ($product->stock < 1) {
+            return back()->with('error', "{$product->name} is out of stock.");
+        }
+
         $this->carts->setQuantity($request->user(), $product, (int) $data['quantity']);
 
         return back()->with('success', 'Cart updated.');

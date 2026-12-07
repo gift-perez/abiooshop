@@ -1,0 +1,11 @@
+# Not uploaded to Vercel. Vercel installs vendor/ and node_modules/ itself and
+# builds public/build/ during the deploy (see vercel.json and the "vercel" script
+# in composer.json).
+/vendor
+/node_modules
+/public/build
+/public/hot
+/tests
+/docker
+/storage/logs/*.log
+/.env*

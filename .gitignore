@@ -1,4 +1,8 @@
 /.phpunit.cache
+/e2e/report
+/e2e/.auth
+/playwright-report
+/test-results
 /bootstrap/ssr
 /node_modules
 /public/build
