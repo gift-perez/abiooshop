@@ -31,8 +31,17 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Regenerate autoloader with current app code
-        run: composer dump-autoload --optimize
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
 
       - name: Create SQLite database file
         run: touch database/database.sqlite
@@ -42,23 +51,5 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: Verify PHP environment
-        run: |
-          php -r "echo PHP_VERSION . PHP_EOL;"
-          php -r "echo extension_loaded('gd') ? 'GD: OK' : 'GD: MISSING'; echo PHP_EOL;"
-          php -r "echo extension_loaded('pdo_sqlite') ? 'PDO_SQLite: OK' : 'PDO_SQLite: MISSING'; echo PHP_EOL;"
-
-      - name: Run database migrations
-        run: php artisan migrate --force
-
-      - name: Run ShopFlowTest (all except BUG-001)
-        run: php artisan test tests/Feature/ShopFlowTest.php --no-coverage --filter "^(?!.*BUG-001).*$"
-
-      - name: Run ShopFlowTest BUG-001 only
-        run: php artisan test tests/Feature/ShopFlowTest.php --no-coverage --filter "BUG-001"
-
-      - name: Run ProductImagesTest
-        run: php artisan test tests/Feature/ProductImagesTest.php --no-coverage
-
-      - name: Run remaining tests
-        run: php artisan test tests/Feature/Auth tests/Feature/Settings tests/Feature/DashboardTest.php tests/Feature/ExampleTest.php tests/Unit --no-coverage
+      - name: Run Pest tests
+        run: php artisan test --no-coverage
